@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Apneista — Freediving & Yoga School, Amed
 
-## Getting Started
+Next.js 16 rebuild of apneista.com: a cinematic one-page home plus `/courses`, `/training`, `/trips`, `/events` and `/faqs`.
 
-First, run the development server:
+## Commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev                     # local development
+npm run build && npm run start  # production build
+node scripts/fetch-assets.mjs   # re-mirror original Squarespace images + video (skips existing files)
+python scripts/qa.py http://localhost:3000 ./qa-out   # layout / anchor / redirect / booking checks + screenshots
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`scripts/qa.py` needs Python Playwright and Google Chrome (`--reduced` tests reduced motion, `--checks-only` skips screenshots).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Layout rule: one section = one screen
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Every page block is exactly one screen tall (`--screen` = viewport minus the opaque, fixed header).
+Use the `.fit` class on a section and give one element `flex-1` (usually the photo) to absorb leftover
+height. Long lists become `.swipe` rows on small screens instead of stacking. Two sections may share a
+screen inside a `data-screen-group` wrapper. `scripts/qa.py` fails if any block is taller or shorter than
+the screen, or if anything fixed sits on top of content.
 
-## Learn More
+## Where things live
 
-To learn more about Next.js, take a look at the following resources:
+- `src/content/*` — every price, schedule, FAQ and contact detail. Edit content here, not in components.
+- `src/content/events.ts` → `datedEvents` — add dated events with ISO dates; past ones hide automatically.
+- `next.config.ts` — redirects from the old Squarespace URLs (`/reviews-2`, `/new-page`, `/book-now`, …).
+- Booking buttons open a sheet that sends a prefilled WhatsApp message (email fallback); no backend.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Typeface: Comfortaa, the face used in the Apneista wordmark. Palette from the original theme: black, white, sky `#8DB5DE`, deep `#146CAF`, mist `#EBEBEF`.

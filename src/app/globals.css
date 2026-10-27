@@ -1,26 +1,377 @@
 @import "tailwindcss";
 
+/* Brand palette lifted from the original Squarespace theme (site.css), plus two depth stops
+   sampled from the hero photograph. */
+@theme {
+  --color-abyss: #000000;
+  --color-trench: #020b16;
+  --color-ocean: #0b3a66;
+  --color-deep: #146caf;
+  --color-sky: #8db5de;
+  --color-mist: #ebebef;
+  --color-foam: #ffffff;
+  --color-ink: #0a0f14;
+
+  --font-sans: var(--font-comfortaa), ui-rounded, "Segoe UI", system-ui, sans-serif;
+
+  /* The one gap between neighbouring elements, site-wide (gap-tight, mt-tight, …). Inner padding of
+     buttons, cards and fields, the page gutter and section padding are separate and stay roomier. */
+  --spacing-tight: 5px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --nav-h: 64px;
+  --gutter: 16px;
+  /* One vertical rhythm for every section: tight on short screens, never cavernous. */
+  --pad: clamp(28px, 5vh, 64px);
+  /* A "screen" is the viewport below the fixed header. */
+  --screen: calc(100svh - var(--nav-h));
+  --radius: 18px;
+
+  /* z-index scale */
+  --z-menu: 45;
+  --z-header: 50;
+  --z-sheet: 70;
+
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (min-width: 640px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --gutter: clamp(24px, 4vw, 40px);
   }
 }
 
+@media (min-width: 1024px) {
+  :root {
+    --nav-h: 76px;
+    --gutter: clamp(40px, 4.5vw, 88px);
+  }
+}
+
+html {
+  background: var(--color-abyss);
+  color: var(--color-foam);
+  scroll-padding-top: var(--nav-h);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: clip;
+  font-family: var(--font-sans);
+  font-size: clamp(15px, 0.35vw + 13.8px, 17px);
+  line-height: 1.6;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--color-sky);
+  color: var(--color-abyss);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-sky);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+@layer components {
+  .container-x {
+    width: 100%;
+    max-width: 1520px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .section {
+    position: relative;
+    padding-block: var(--pad);
+  }
+
+  /* Every page block is exactly one screen (the viewport below the header). Content is laid out
+     in a column so one elastic element (usually the photo) absorbs the leftover space: no gaps,
+     and nothing from the next section peeks in. */
+  .fit {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: var(--screen);
+    padding-block: var(--pad);
+  }
+  .fit > .container-x {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Horizontal swipe rows used on small screens to keep long lists within one screen. */
+  .swipe {
+    /* Positioned so absolutely placed descendants (e.g. sr-only labels) are clipped too. */
+    position: relative;
+    display: flex;
+    gap: var(--spacing-tight);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    padding-inline: var(--gutter);
+    margin-inline: calc(var(--gutter) * -1);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .swipe::-webkit-scrollbar {
+    display: none;
+  }
+  .swipe > * {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+
+  .display {
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .h-xl {
+    font-size: clamp(2.5rem, min(6.2vw, 9.5vh), 6.25rem);
+  }
+  .h-lg {
+    font-size: clamp(2rem, min(4.4vw, 7vh), 4.25rem);
+  }
+  .h-md {
+    font-size: clamp(1.5rem, min(2.6vw, 4.6vh), 2.6rem);
+  }
+  .h-sm {
+    font-size: clamp(1.15rem, min(1.6vw, 3vh), 1.6rem);
+    line-height: 1.2;
+  }
+
+  .lede {
+    font-size: clamp(1rem, 0.5vw + 0.85rem, 1.2rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .meta {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Pills */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-tight);
+    min-height: 48px;
+    padding: 0.8em 1.6em;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 250ms var(--ease-out-expo),
+      color 250ms var(--ease-out-expo),
+      border-color 250ms var(--ease-out-expo),
+      transform 250ms var(--ease-out-expo);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-light {
+    background: var(--color-foam);
+    color: var(--color-abyss);
+  }
+  .btn-light:hover {
+    background: var(--color-sky);
+  }
+  .btn-dark {
+    background: var(--color-abyss);
+    color: var(--color-foam);
+  }
+  .btn-dark:hover {
+    background: var(--color-deep);
+  }
+  .btn-ghost {
+    border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  }
+  .btn-ghost:hover {
+    border-color: currentColor;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-tight);
+    font-weight: 600;
+    min-height: 44px;
+  }
+  .link-arrow svg {
+    transition: transform 300ms var(--ease-out-expo);
+  }
+  .link-arrow:hover svg {
+    transform: translateX(4px);
+  }
+
+  .hairline {
+    border-color: color-mix(in srgb, currentColor 16%, transparent);
+  }
+
+  .scrim-b {
+    background: linear-gradient(to top, rgb(0 0 0 / 0.82) 0%, rgb(0 0 0 / 0.35) 45%, rgb(0 0 0 / 0) 75%);
+  }
+  .scrim-l {
+    background: linear-gradient(to right, rgb(2 11 22 / 0.88) 0%, rgb(2 11 22 / 0.45) 50%, rgb(2 11 22 / 0) 85%);
+  }
+}
+
+/* The Descent: on desktop the course panels stack and swap; on mobile they simply list. */
+@media (min-width: 1024px) {
+  .descent-panel {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 600ms var(--ease-out-expo),
+      visibility 0s linear 600ms;
+  }
+  .descent-panel[data-active="true"] {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 600ms var(--ease-out-expo),
+      visibility 0s;
+  }
+  .descent-panel .descent-img {
+    transform: scale(1.1);
+    transition: transform 1400ms var(--ease-out-expo);
+  }
+  .descent-panel[data-active="true"] .descent-img {
+    transform: scale(1);
+  }
+  .descent-panel .descent-copy > * {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 500ms var(--ease-out-expo),
+      transform 700ms var(--ease-out-expo);
+  }
+  .descent-panel[data-active="true"] .descent-copy > * {
+    opacity: 1;
+    transform: none;
+  }
+  .descent-panel[data-active="true"] .descent-copy > :nth-child(2) { transition-delay: 60ms; }
+  .descent-panel[data-active="true"] .descent-copy > :nth-child(3) { transition-delay: 120ms; }
+  .descent-panel[data-active="true"] .descent-copy > :nth-child(4) { transition-delay: 180ms; }
+  .descent-panel[data-active="true"] .descent-copy > :nth-child(5) { transition-delay: 240ms; }
+}
+
+/* Mobile menu: wipes down from under the header, then its rows rise in one after another. */
+.menu-panel {
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition:
+    clip-path 550ms var(--ease-in-out-quart),
+    visibility 0s linear 550ms;
+}
+.menu-panel[data-open="true"] {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition:
+    clip-path 550ms var(--ease-in-out-quart),
+    visibility 0s;
+}
+.menu-panel .menu-row {
+  opacity: 0;
+  translate: 0 18px;
+  transition:
+    opacity 500ms var(--ease-out-expo),
+    translate 500ms var(--ease-out-expo);
+}
+.menu-panel[data-open="true"] .menu-row {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: calc(180ms + var(--row, 0) * 50ms);
+}
+
+/* Booking sheet slides in from the right (native <dialog>, so focus trap and Esc come free). */
+.booking-sheet {
+  translate: 100% 0;
+  transition:
+    translate 480ms var(--ease-out-expo),
+    overlay 480ms allow-discrete,
+    display 480ms allow-discrete;
+}
+.booking-sheet[open] {
+  translate: 0 0;
+}
+@starting-style {
+  .booking-sheet[open] {
+    translate: 100% 0;
+  }
+}
+.booking-sheet::backdrop {
+  opacity: 0;
+  transition:
+    opacity 300ms ease,
+    overlay 300ms allow-discrete,
+    display 300ms allow-discrete;
+}
+.booking-sheet[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .booking-sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Intro elements wait for GSAP only when JS is running and motion is welcome.
+   The failsafe animation reveals them anyway if scripts never arrive. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-intro] {
+    opacity: 0;
+    animation: intro-failsafe 0s linear 2.5s forwards;
+  }
+}
+@keyframes intro-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }
